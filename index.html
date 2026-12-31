@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0a0f">
-<meta name="description" content="PX. EDITS • Edição de gameplay, cortes de lives, shorts e motion design para criadores. Veja projetos em Full HD e monte o briefing do seu próximo vídeo.">
+<meta name="description" content="PX. EDITS • Edição de gameplay, cortes de lives, shorts e motion design para criadores. Veja projetos em Full HD e fale com @p.aleatorio no Discord.">
 <meta property="og:title" content="PX. EDITS — Edição de vídeo para criadores">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:description" content="Gameplays, shorts e motion design. Veja o reel de 26 segundos e escolha uma referência para o seu próximo vídeo.">
+<meta property="og:description" content="Gameplays, shorts e motion design. Veja o reel de 26 segundos e fale com @p.aleatorio no Discord.">
 <title>PX. EDITS — Edição de vídeo para criadores</title>
 <link rel="icon" href="marca.svg">
 <link rel="preload" href="manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script defer src="contato.js"></script><script defer src="site.js"></script>
+<link rel="stylesheet" href="style.css?v=stream2">
+<script defer src="hls.light.min.js"></script><script defer src="site.js?v=stream2"></script>
 </head>
 <body id="inicio">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
@@ -38,7 +38,7 @@
 <div class="wrap bar">
 <a href="#inicio" class="brand"><img src="marca.svg" alt="">PX<span>.</span> EDITS</a>
 <nav id="nav"><a href="#trabalhos">Trabalhos</a><a href="#servicos">Serviços</a><a href="#sobre">Sobre mim</a></nav>
-<div class="row"><button class="outline brief" data-start><span data-action>Vamos criar?</span><svg><use href="#arrow"/></svg></button><button id="hamburger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg><use href="#menu"/></svg></button></div>
+<div class="row"><a class="outline contact" href="https://discord.com/users/1448782094611513425" target="_blank" rel="noopener noreferrer">Discord <svg><use href="#arrow"/></svg></a><button id="hamburger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg><use href="#menu"/></svg></button></div>
 </div><div id="progress"></div>
 </header>
 <main>
@@ -98,28 +98,17 @@
 </section>
 <section class="outro">
 <div class="wrap"><svg class="spark"><use href="#spark"/></svg><h2>Qual é o próximo <em>vídeo?</em></h2>
-<p>Escolha um formato e prepare os detalhes do seu projeto.</p>
-<button class="solid" data-start><span id="lastAction">Montar meu briefing</span> <svg><use href="#arrow"/></svg></button>
-<div id="channels" class="row" hidden></div></div></section>
+<p>Fale com <strong>@p.aleatorio</strong> no Discord.</p>
+<a class="solid" href="https://discord.com/users/1448782094611513425" target="_blank" rel="noopener noreferrer">Chamar no Discord <svg><use href="#arrow"/></svg></a>
+</div></section>
 </main>
 <footer class="wrap row"><a class="brand" href="#inicio"><img alt="" src="marca.svg">PX<span>.</span> EDITS</a><a href="#inicio">Voltar ao topo ↑</a></footer>
 <dialog id="viewer" aria-labelledby="title">
 <div class="row titlebar"><strong id="title"></strong><span id="quality"></span><button id="share" hidden aria-label="Copiar link deste projeto" title="Copiar link"><svg><use href="#link"/></svg></button><button data-close aria-label="Fechar vídeo"><svg><use href="#cross"/></svg></button></div>
-<div class="stage"><div id="player"></div>
-<div id="finished" hidden><strong>Vamos criar o seu?</strong><button class="solid" id="finishPlan">Montar meu briefing <svg><use href="#arrow"/></svg></button><button id="replay">Assistir de novo</button></div>
+<div class="stage"><div id="player"></div><span id="loading" role="status" hidden>Carregando vídeo…</span>
+<div id="finished" hidden><strong>Vamos criar o seu?</strong><a class="solid" href="https://discord.com/users/1448782094611513425" target="_blank" rel="noopener noreferrer">Chamar no Discord <svg><use href="#arrow"/></svg></a><button id="replay">Assistir de novo</button></div>
 <div id="toast" role="status" hidden></div></div><div id="fail" hidden role="alert">Não foi possível abrir o vídeo. <button id="retry">Tentar novamente</button></div>
-<div class="row playback"><button id="prev" aria-label="Projeto anterior"><svg class="flip"><use href="#right"/></svg></button><span id="count"></span><button id="next" aria-label="Próximo projeto"><svg><use href="#right"/></svg></button><button class="textLink" id="reference">Quero esse estilo <svg><use href="#arrow"/></svg></button></div>
+<div class="row playback"><button id="prev" aria-label="Projeto anterior"><svg class="flip"><use href="#right"/></svg></button><span id="count"></span><button id="next" aria-label="Próximo projeto"><svg><use href="#right"/></svg></button><a class="textLink" id="reference" href="https://discord.com/users/1448782094611513425" target="_blank" rel="noopener noreferrer">Discord <svg><use href="#arrow"/></svg></a></div>
 </dialog>
-<dialog id="planner" aria-labelledby="planTitle">
-<div class="row titlebar"><strong id="planTitle">Seu projeto</strong><button data-close aria-label="Fechar briefing"><svg><use href="#cross"/></svg></button></div>
-<form id="plan">
-<fieldset><legend>Qual formato você precisa?</legend>
-<div class="choices"><label><input type="radio" name="format" value="Vídeo horizontal" checked><span>Vídeo</span></label><label><input type="radio" name="format" value="Short vertical"><span>Short</span></label><label><input type="radio" name="format" value="Motion design"><span>Motion</span></label></div></fieldset>
-<label>Referência do portfólio<select name="ref"><option value="">Ainda estou decidindo</option></select></label>
-<div class="pair"><label>Quantidade<input name="amount" type="number" min="1" max="999" required value="1"></label><label>Prazo desejado<input name="deadline" maxlength="70" placeholder="Ex. em duas semanas"></label></div>
-<label>Detalhes do projeto<textarea name="notes" maxlength="800" rows="3" placeholder="Duração, estilo, material disponível ou uma ideia que você tem em mente…"></textarea></label>
-<button class="solid">Preparar mensagem <svg><use href="#right"/></svg></button>
-</form>
-<div id="result" hidden><label>Seu briefing<textarea rows="7" id="summary" readonly></textarea></label><p id="hint"></p><div id="destinations" class="row"></div><div class="row"><button id="edit">Editar</button><button class="solid" id="copy">Copiar mensagem</button></div><div role="status" id="notice"></div></div>
-</dialog>
+
 </body></html>

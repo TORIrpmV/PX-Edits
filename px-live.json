@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "public":"px-release",
+    "headers":[
+      {"source":"**/*.m3u8","headers":[{"key":"Content-Type","value":"application/vnd.apple.mpegurl"},{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
+      {"source":"**/*.m4s","headers":[{"key":"Content-Type","value":"video/mp4"},{"key":"Cache-Control","value":"public, max-age=3600"}]},
+      {"source":"**/*.@(html|js|css)","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]}
+    ]
+  }
+}

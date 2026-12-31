@@ -12,8 +12,6 @@ const projects = [
   { name: 'Vinheta de abertura', time: '00:04', detail: 'Animação de logo', type: 'motion' },
 ];
 const viewer = $('#viewer'),
-  planner = $('#planner'),
-  form = $('#plan'),
   fan = $('#fan'),
   gallery = $('#gallery');
 const motion = matchMedia('(prefers-reduced-motion:no-preference)');
@@ -32,7 +30,7 @@ function resetVideo(v) {
   }
 }
 function preview(box) {
-  if (!allowMotion() || viewer.open || planner.open) return;
+  if (!allowMotion() || viewer.open) return;
   const n = Number(box.dataset.n),
     v = box.querySelector('video');
   if (v.hasAttribute('src')) return;
@@ -52,7 +50,7 @@ function stopAll() {
 }
 function attachPreview(box) {
   const start = () => {
-    if (viewer.open || planner.open || (box.classList.contains('slide') && !box.classList.contains('center')))
+    if (viewer.open || (box.classList.contains('slide') && !box.classList.contains('center')))
       return;
     all('.focus')
       .filter((b) => b !== box)
@@ -146,9 +144,7 @@ projects.forEach((p, i) => {
   if (n === 4) gallery.append(shorts);
   (p.type === 'short' ? shorts : gallery).append(c);
   attachPreview(c);
-  form.elements.ref.add(new Option(p.name, n));
 });
-form.elements.ref.add(new Option('Reel • PX. EDITS', 'reel'));
 let current = 0,
   order = [];
 function filter(type) {
@@ -173,7 +169,17 @@ function filter(type) {
 all('.filters button').forEach((b) => (b.onclick = () => filter(b.dataset.type)));
 filter('all');
 const player = $('#player');
+let stream,loadingTimer;
+function busy(active) {
+  clearTimeout(loadingTimer);
+  $('#loading').hidden = true;
+  if(active) loadingTimer = setTimeout(()=>$('#loading').hidden=false,300);
+}
 function clearMedia() {
+  busy(false);
+  const old = player.querySelector('video');
+  if(old) old.onwaiting=old.onplaying=old.oncanplay=old.onpause=old.onerror=null;
+  if(stream){const previous=stream;stream=null;previous.destroy()}
   $('#finished').hidden = true;
   $('#toast').hidden = true;
   resetVideo(player.querySelector('video'));
@@ -201,16 +207,51 @@ function show(n, keep = false, at = 0, autoplay = true) {
   v.preload = 'metadata';
   v.poster = 'capas/' + (n || 'reel') + '.webp';
   v.setAttribute('aria-label', $('#title').textContent);
-  v.onerror = () => ($('#fail').hidden = false);
+  v.onwaiting=()=>busy(!v.paused);
+  v.onplaying=v.oncanplay=v.onpause=()=>busy(false);
+  if (autoplay) busy(true);
   v.onended = () => {
     if (!document.fullscreenElement) $('#finished').hidden = false;
   };
   v.onplay = () => ($('#finished').hidden = true);
-  v.src = n === 0 ? 'reel.mp4' : (n <= 6 ? 'videos/' : '') + n + '.mp4';
   player.append(v);
-  if (at) v.currentTime = at;
   if (!viewer.open) viewer.showModal();
-  if (autoplay) v.play().catch(() => {});
+  const mp4 = n === 0 ? 'reel.mp4' : (n <= 6 ? 'videos/' : '') + n + '.mp4';
+  const manifest = 'stream/' + (n || 'reel') + '/main.m3u8';
+  const start=()=>{if(autoplay)v.play().catch(()=>busy(false))};
+  let direct=false;
+  function fallback(){
+    if(!v.isConnected||direct)return;
+    direct=true;
+    const time=v.currentTime||at, resume=!v.paused||(!time&&autoplay);
+    if(stream){const prev=stream;stream=null;prev.destroy()}
+    v.onerror=()=>{busy(false);$('#fail').hidden=false};
+    v.src=mp4;
+    if(time)v.currentTime=time;
+    if(resume||autoplay&&time===at) v.play().catch(()=>busy(false));
+  }
+  if(!publicSite||n>6){fallback();return}
+  v.onerror=fallback;
+  if(v.canPlayType('application/vnd.apple.mpegurl')){
+    v.src=manifest;
+    if(at)v.currentTime=at;
+    start();
+  }else if(window.Hls?.isSupported()){
+    const h=stream=new Hls({maxBufferLength:8,maxMaxBufferLength:12,backBufferLength:6,
+      startPosition:at||0,autoStartLoad:autoplay,enableWorker:true});
+    h.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal&&stream===h)fallback()});
+    h.on(Hls.Events.MEDIA_ATTACHED,()=>{if(stream===h)h.loadSource(manifest)});
+    h.on(Hls.Events.MANIFEST_PARSED,()=>{
+      if(stream!==h)return;
+      if(!autoplay){
+        h.startLoad(at);
+        v.addEventListener('loadeddata',()=>{if(v.paused&&stream===h)h.stopLoad()},{once:true});
+        v.addEventListener('play',()=>{if(stream===h)h.startLoad(v.currentTime)},{once:true});
+      }
+    });
+    h.attachMedia(v);
+    start();
+  }else fallback();
 }
 $('#reel').onclick = () => show(0);
 all('[data-example]').forEach((b) => (b.onclick = () => show(+b.dataset.example)));
@@ -237,128 +278,6 @@ all('dialog').forEach((dialog) => {
       dialog.close();
   };
 });
-const channels = [];
-function channel(name, base, compose) {
-  channels.push({ name, base, compose });
-  const link = document.createElement('a');
-  link.href = base;
-  link.textContent = name + ' ↗';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  $('#channels').append(link);
-  $('#channels').hidden = false;
-}
-const mail = contato.email.trim(),
-  phone = contato.whatsapp.replace(/\D/g, ''),
-  discord = contato.discord.trim();
-if (phone)
-  channel(
-    'WhatsApp',
-    'https://wa.me/' + phone,
-    (t) => 'https://wa.me/' + phone + '?text=' + encodeURIComponent(t),
-  );
-if (mail)
-  channel(
-    'E-mail',
-    'mailto:' + mail,
-    (t) => 'mailto:' + mail + '?subject=Orçamento%20de%20edição&body=' + encodeURIComponent(t),
-  );
-if (discord) channel('Discord', 'https://discord.com/users/' + discord);
-if (channels.length) {
-  $('[data-action]').textContent = 'Orçamento';
-  $('#lastAction').textContent = 'Pedir orçamento';
-  $('#finishPlan').innerHTML = 'Pedir orçamento ' + icon('arrow');
-  $('#planTitle').textContent = 'Pedido de orçamento';
-}
-const formats = { video: 'Vídeo horizontal', short: 'Short vertical', motion: 'Motion design' };
-function fillReference() {
-  const p = projects[+form.elements.ref.value - 1];
-  if (p) form.elements.format.value = formats[p.type];
-}
-form.elements.ref.onchange = fillReference;
-form.onchange = (e) => {
-  if (e.target.name === 'format') {
-    const p = projects[+form.elements.ref.value - 1];
-    if (p && formats[p.type] !== e.target.value) form.elements.ref.value = '';
-  }
-};
-function editPlan() {
-  form.hidden = false;
-  $('#result').hidden = true;
-  $('#notice').textContent = '';
-  planner.scrollTop = 0;
-}
-function plan(n = null) {
-  stopAll();
-  setMenu(false);
-  if (n !== null) {
-    form.elements.ref.value = n || 'reel';
-    fillReference();
-  }
-  editPlan();
-  planner.showModal();
-}
-all('[data-start]').forEach((b) => (b.onclick = () => plan()));
-$('#finishPlan').onclick = $('#reference').onclick = () => {
-  viewer.close();
-  clearMedia();
-  plan(current);
-};
-$('#edit').onclick = () => {
-  editPlan();
-  form.querySelector(':checked').focus();
-};
-form.onsubmit = (e) => {
-  e.preventDefault();
-  const f = new FormData(form),
-    p = projects[+f.get('ref') - 1];
-  const text = [
-    'Oi, PX! Quero um orçamento para edição.',
-    '',
-    'Formato: ' + f.get('format'),
-    'Quantidade: ' + f.get('amount'),
-    f.get('ref')
-      ? 'Referência: ' +
-        (p?.name || 'Reel • PX. EDITS') +
-        (publicSite ? ' • ' + projectLink(+f.get('ref') || 0) : '')
-      : '',
-    'Prazo: ' + (f.get('deadline').trim() || 'a combinar'),
-    f.get('notes').trim(),
-  ]
-    .filter((s, i) => i === 1 || s)
-    .join('\n');
-  $('#summary').value = text;
-  $('#hint').textContent = channels.length
-    ? 'Confira o pedido antes de enviar.' +
-      (discord ? ' No Discord, copie a mensagem e cole na conversa.' : '')
-    : 'Copie o briefing para compartilhar com o editor. Nada foi enviado.';
-  $('#destinations').replaceChildren();
-  channels.forEach((c) => {
-    const a = document.createElement('a');
-    a.href = c.compose ? c.compose(text) : c.base;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.textContent = c.name + ' ↗';
-    $('#destinations').append(a);
-  });
-  form.hidden = true;
-  $('#result').hidden = false;
-  $('#copy').focus();
-  planner.scrollTop = 0;
-};
-$('#copy').onclick = async () => {
-  const summary = $('#summary');
-  try {
-    await navigator.clipboard.writeText(summary.value);
-    $('#notice').textContent = 'Mensagem copiada.';
-  } catch {
-    summary.focus();
-    summary.select();
-    $('#notice').textContent = document.execCommand('copy')
-      ? 'Mensagem copiada.'
-      : 'Selecione e copie a mensagem acima.';
-  }
-};
 const menu = $('#hamburger');
 function setMenu(open) {
   $('#nav').classList.toggle('open', open);
