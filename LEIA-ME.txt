@@ -1,0 +1,31 @@
+PX. EDITS • Guia de publicação
+
+1. Visualize
+Extraia todos os arquivos na mesma pasta. Abra index.html no navegador. A galeria, o reel, o player e o briefing funcionam localmente. O botão de copiar um link de projeto aparece quando o site é servido via HTTP ou HTTPS.
+
+2. Configure seus contatos
+Abra contato.js em um editor de texto. Preencha pelo menos um campo entre aspas para receber pedidos. Os canais vazios permanecem ocultos. Os dados preenchidos serão públicos.
+
+• email recebe o endereço de e-mail do editor.
+• whatsapp recebe o número completo, com 55 e DDD, só dígitos.
+• discord recebe o ID numérico do perfil.
+
+O visitante prepara a mensagem, confere os detalhes e decide se quer enviar pelo WhatsApp ou e-mail. Para Discord, ele copia o texto e abre o perfil. Sem nenhum contato, só é possível copiar o briefing. O site não envia dados a um servidor de formulários.
+
+3. Publique
+Coloque index.html e os demais arquivos e pastas na raiz do site. Mantenha os nomes e a estrutura. Não há instalação ou compilação.
+Verifique se a hospedagem aceita arquivos de até 420 MB e tem espaço para o pacote extraído. Para navegar pelos vídeos sem baixar tudo, use um servidor que aceite requisições HTTP Range e sirva os MP4 como video/mp4. Publique em HTTPS e teste no celular.
+Para compartilhar uma referência, abra o vídeo e use o ícone de link ao lado do título. Os links terminam em #reel ou #projeto-1 até #projeto-8.
+
+4. Personalize
+O texto principal, os serviços e a apresentação do editor estão em index.html. Os nomes e a duração dos projetos ficam no começo de site.js. Os estilos ficam em style.css.
+
+• videos/1.mp4 a 3.mp4 — gameplays completas em Full HD a 60 fps
+• videos/4.mp4 a 6.mp4 — shorts em 1080 × 1920 a 30 fps
+• 7.mp4 e 8.mp4 — amostras de motion em Full HD, sem áudio
+• reel.mp4 — montagem de 26 segundos em Full HD a 60 fps
+• capas e previas — imagens e trechos silenciosos para a galeria e a abertura
+• trilha.jpg e onda.png — miniaturas e forma de onda da linha do tempo
+• manrope.ttf — fonte com licença em OFL.txt
+
+Se atualizar o material, troque também as capas e as prévias correspondentes.
